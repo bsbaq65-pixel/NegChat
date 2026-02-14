@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Наш Чат 🔒</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; background: #0e1621; color: white; margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        .header { background: #17212b; padding: 15px; text-align: center; color: #4eb1ff; font-weight: bold; border-bottom: 1px solid #000; }
+        #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+        .m { max-width: 80%; padding: 10px 15px; border-radius: 18px; font-size: 16px; line-height: 1.4; word-wrap: break-word; }
+        .my { align-self: flex-end; background: #2b5278; border-bottom-right-radius: 4px; }
+        .her { align-self: flex-start; background: #182533; border-bottom-left-radius: 4px; }
+        .input-area { background: #17212b; padding: 12px; display: flex; gap: 8px; border-top: 1px solid #242f3d; padding-bottom: 30px; }
+        input { flex: 1; background: #0e1621; border: 1px solid #242f3d; color: white; padding: 12px 18px; border-radius: 25px; outline: none; font-size: 16px; }
+        button { background: #4eb1ff; border: none; color: white; width: 45px; height: 45px; border-radius: 50%; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+    <div class="header">Chatik 🔒</div>
+    <div id="chat"></div>
+    <div class="input-area">
+        <input type="text" id="msg" placeholder="Твое сообщение..." autocomplete="off">
+        <button id="send">➤</button>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDLCW8nU9bhtZeyAxlPl4V-nna24byXu3w",
+            authDomain: "chatik-b4293.firebaseapp.com",
+            databaseURL: "https://chatik-b4293-default-rtdb.firebaseio.com",
+            projectId: "chatik-b4293",
+            storageBucket: "chatik-b4293.firebasestorage.app",
+            messagingSenderId: "826963471866",
+            appId: "1:826963471866:web:d557285d012b39934d4843"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        
+        // Кто пишет? Ты можешь менять это имя для себя и для неё
+        const user = "Я"; 
+
+        const sendBtn = document.getElementById('send');
+        const input = document.getElementById('msg');
+        const chatDiv = document.getElementById('chat');
+
+        // Отправка сообщения
+        sendBtn.onclick = () => {
+            if(input.value.trim()) {
+                db.ref('messages').push({ u: user, t: input.value });
+                input.value = '';
+            }
+        };
+
+        // Слушаем новые сообщения
+        db.ref('messages').limitToLast(50).on('value', (s) => {
+            chatDiv.innerHTML = '';
+            s.forEach(child => {
+                const d = child.val();
+                const div = document.createElement('div');
+                div.className = 'm ' + (d.u === user ? 'my' : 'her');
+                div.innerText = d.t;
+                chatDiv.appendChild(div);
+            });
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        });
+    </script>
+</body>
+</html>
